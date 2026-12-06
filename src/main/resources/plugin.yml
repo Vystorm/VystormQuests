@@ -1,0 +1,18 @@
+name: VystormQuests
+version: '${version}'
+main: at.esoren.vystormquests.QuestsPlugin
+api-version: '1.20.6'
+author: Esoren
+depend: [vystorm_core]
+description: Player quest journals, rotating contracts and village boards.
+commands:
+  quests:
+    description: Open the quest journal or report quest status.
+    usage: /quests [status|admin|reload]
+permissions:
+  vystormquests.play:
+    default: true
+  vystormquests.admin:
+    default: op
+    children:
+      vystorm_core.config.vystormquests: true

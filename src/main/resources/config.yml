@@ -1,0 +1,9 @@
+accept-limit: 5
+daily-slots: 2
+weekly-slots: 1
+reset-time: '04:00'
+time-zone: UTC
+personal-rotation: true
+daily-reroll: true
+party-share: false
+tracked-line: true

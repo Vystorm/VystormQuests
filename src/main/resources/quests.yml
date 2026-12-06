@@ -1,0 +1,94 @@
+# Preserve quest IDs, objective types and targets when editing active quests.
+quests:
+  supplies:
+    title: '@starter-supplies'
+    kind: once
+    objectives:
+      first:
+        type: deliver
+        target: 'WHEAT'
+        amount: 12
+    reward:
+      experience: 20
+  workshop:
+    title: '@starter-workshop'
+    kind: once
+    prerequisite: supplies
+    objectives:
+      first:
+        type: craft
+        target: 'BARREL'
+        amount: 2
+    reward:
+      experience: 35
+  river:
+    title: '@starter-river'
+    kind: daily
+    objectives:
+      first:
+        type: fish
+        target: 'COD'
+        amount: 3
+    reward:
+      experience: 16
+  kiln:
+    title: '@starter-kiln'
+    kind: daily
+    objectives:
+      first:
+        type: smelt
+        target: 'BRICK'
+        amount: 8
+    reward:
+      experience: 15
+  orchard:
+    title: '@starter-orchard'
+    kind: daily
+    objectives:
+      first:
+        type: harvest
+        target: 'SWEET_BERRY_BUSH'
+        amount: 5
+    reward:
+      experience: 15
+  pasture:
+    title: '@starter-pasture'
+    kind: daily
+    objectives:
+      first:
+        type: breed
+        target: 'SHEEP'
+        amount: 2
+    reward:
+      experience: 18
+  trail:
+    title: '@starter-trail'
+    kind: weekly
+    objectives:
+      first:
+        type: travel
+        target: '*'
+        amount: 1500
+    reward:
+      experience: 75
+  patrol:
+    title: '@starter-patrol'
+    kind: weekly
+    objectives:
+      first:
+        type: kill
+        target: 'SKELETON'
+        amount: 20
+    reward:
+      experience: 80
+  timber:
+    title: '@starter-timber'
+    kind: repeatable
+    cooldown-seconds: 3600
+    objectives:
+      first:
+        type: deliver
+        target: 'SPRUCE_LOG'
+        amount: 16
+    reward:
+      experience: 24
