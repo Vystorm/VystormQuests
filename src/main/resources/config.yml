@@ -1,3 +1,7 @@
+# Quests at all: journal quests, rotating contracts with rewards and village boards. Off: no quest is offered or
+# tracked and [quests] signs stay plain signs; the journal stays open and players keep their entries.
+quests:
+  enabled: true
 accept-limit: 5
 daily-slots: 2
 weekly-slots: 1

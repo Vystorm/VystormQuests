@@ -4,7 +4,7 @@ Give players village contracts, rotating work and multi-step quest lines. The jo
 
 ## Installation
 
-Install **Vystorm Core 0.80.0 or newer** and **VystormQuests 0.1.0** in the server’s plugins directory and restart. The compatibility target is Paper 1.20.6 through 26.x, with the shared Bukkit API used for sign interactions. Use the Java version required by your server. Vault and an economy provider are optional for money rewards.
+Install **Vystorm Core 0.84.0 or newer** and **VystormQuests 0.2.0** in the server’s plugins directory and restart. The compatibility target is Paper 1.20.6 through 26.x, with the shared Bukkit API used for sign interactions. Use the Java version required by your server. Vault and an economy provider are optional for money rewards.
 
 ## Playing
 

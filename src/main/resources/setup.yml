@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "intro": {
+    "en": "Choose whether Vystorm Quests offers quests on this server. The journal stays available either way.",
+    "de": "Wähle, ob Vystorm Quests auf diesem Server Quests anbietet. Das Tagebuch bleibt so oder so verfügbar.",
+    "fr": "Choisissez si Vystorm Quests propose des quêtes sur ce serveur. Le journal reste disponible dans tous les cas.",
+    "it": "Scegli se Vystorm Quests offre missioni su questo server. Il diario resta comunque disponibile.",
+    "pt_br": "Escolha se o Vystorm Quests oferece missões neste servidor. O diário continua disponível de qualquer forma.",
+    "ru": "Выберите, предлагает ли Vystorm Quests задания на этом сервере. Журнал доступен в любом случае.",
+    "zh_cn": "选择 Vystorm Quests 是否在本服务器提供任务。任务日志始终可用。"
+  },
+  "gameplay": {
+    "groups": [
+      {
+        "id": "quests",
+        "label": {
+          "en": "Quests and contracts",
+          "de": "Quests und Aufträge",
+          "fr": "Quêtes et contrats",
+          "it": "Missioni e contratti",
+          "pt_br": "Missões e contratos",
+          "ru": "Задания и контракты",
+          "zh_cn": "任务与委托"
+        },
+        "description": {
+          "en": "Players accept quests in their journal and at village boards ([quests] signs): rotating daily and weekly contracts, quest chains and deliveries that pay rewards. Off: no quest is offered and boards stay plain signs.",
+          "de": "Spieler nehmen Quests im Tagebuch und an Dorftafeln ([quests]-Schilder) an: wechselnde Tages- und Wochenaufträge, Questketten und Lieferungen mit Belohnungen. Aus: keine Quest wird angeboten, Tafeln bleiben normale Schilder.",
+          "fr": "Les joueurs acceptent des quêtes dans leur journal et sur les panneaux de village (panneaux [quests]) : contrats quotidiens et hebdomadaires tournants, chaînes de quêtes et livraisons récompensées. Désactivé : aucune quête n’est proposée et les panneaux restent de simples panneaux.",
+          "it": "I giocatori accettano missioni nel diario e alle bacheche dei villaggi (cartelli [quests]): contratti giornalieri e settimanali a rotazione, catene di missioni e consegne con ricompense. Disattivo: nessuna missione viene offerta e le bacheche restano cartelli normali.",
+          "pt_br": "Os jogadores aceitam missões no diário e nos quadros de vila (placas [quests]): contratos diários e semanais rotativos, cadeias de missões e entregas com recompensas. Desligado: nenhuma missão é oferecida e os quadros ficam placas comuns.",
+          "ru": "Игроки берут задания в журнале и на деревенских досках (таблички [quests]): сменяемые ежедневные и еженедельные контракты, цепочки заданий и доставки с наградами. Выкл.: задания не предлагаются, доски остаются обычными табличками.",
+          "zh_cn": "玩家可在任务日志和村庄告示板（[quests] 告示牌）接取任务：轮换的每日与每周委托、任务链以及有奖励的送货任务。关闭时不提供任何任务，告示板保持为普通告示牌。"
+        },
+        "recommended": true,
+        "switches": ["quests.enabled"]
+      }
+    ]
+  }
+}

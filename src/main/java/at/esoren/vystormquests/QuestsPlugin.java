@@ -32,10 +32,13 @@ public final class QuestsPlugin extends JavaPlugin {
     private QuestDock dock;
     private QuestRules previousRules;
     private QuestRules appliedRules;
+    /** config.yml quests.enabled (missing = on): off registers no quests and leaves boards as plain signs. */
+    private volatile boolean enabled = true;
+    static final String SWITCH = "quests.enabled";
 
     @Override public void onEnable() {
-        if (!CoreApi.atLeast("0.80.0") || !CoreApi.has("quest-stages")) {
-            getLogger().severe("VystormQuests requires Vystorm Core with staged quest support (0.80.0 or newer).");
+        if (!CoreApi.atLeast("0.84.0") || !CoreApi.has("quest-stages")) {
+            getLogger().severe("VystormQuests requires Vystorm Core with staged quest support (0.84.0 or newer).");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -56,6 +59,7 @@ public final class QuestsPlugin extends JavaPlugin {
         settings.register(this,"config.yml",this::reloadCatalog);
         settings.register(this,"quests.yml",this::reloadCatalog,false);
         for (String file : starterFiles) settings.register(this,file,this::reloadCatalog,false);
+        settings.feature(this,SWITCH,lang.ref("quests-enabled"),lang.ref("quests-enabled-desc"));
         for (String key : List.of("personal-rotation","daily-reroll","party-share","tracked-line"))
             settings.feature(this,key,lang.ref(key),lang.ref(key+"-desc"));
         boardKey = new NamespacedKey(this,"board");
@@ -73,7 +77,7 @@ public final class QuestsPlugin extends JavaPlugin {
             });
         });
         stages.handle(this,PlayerInteractEvent.class,ACT,e -> {
-            if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || e.getClickedBlock() == null ||
+            if (!enabled || e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || e.getClickedBlock() == null ||
                     !e.getPlayer().hasPermission("vystormquests.play") || !isBoard(e.getClickedBlock().getLocation())) return;
             e.setCancelled(true);
             open(e.getPlayer(),e.getClickedBlock().getLocation());
@@ -140,13 +144,21 @@ public final class QuestsPlugin extends JavaPlugin {
     private void reloadCatalog() {
         reloadConfig();
         var c = getConfig();
+        enabled = enabled(c);
+        var manager = core.quests();
+        if (!enabled) {
+            manager.release(this);
+            if (appliedRules != null && appliedRules.equals(manager.rules())) manager.configure(previousRules);
+            appliedRules = null;
+            trackedLine = false;
+            return;
+        }
         var next = new QuestRules(c.getInt("accept-limit"),c.getInt("daily-slots"),c.getInt("weekly-slots"),
                 c.getBoolean("personal-rotation"),ZoneId.of(c.getString("time-zone","UTC")),LocalTime.parse(c.getString("reset-time","04:00")),
                 c.getBoolean("daily-reroll"),c.getBoolean("party-share"));
         List<Quest> entries;
         try { entries = QuestCatalog.load(getDataFolder().toPath(),message -> getLogger().warning("Quest catalog: "+message)); }
         catch (java.io.IOException failure) { throw new IllegalArgumentException("Could not read quest catalog",failure); }
-        var manager = core.quests();
         manager.release(this);
         for (Quest q : entries) {
             try { manager.register(this,q); }
@@ -156,6 +168,8 @@ public final class QuestsPlugin extends JavaPlugin {
         appliedRules = next;
         trackedLine = c.getBoolean("tracked-line",true);
     }
+    /** The master switch; a config without the key (servers from 0.1.0) counts as on. */
+    static boolean enabled(org.bukkit.configuration.ConfigurationSection config) { return config.getBoolean(SWITCH,true); }
     @Override public void onDisable() {
         if (dock != null) dock.close();
         if (tasks != null) tasks.close();
@@ -168,7 +182,13 @@ public final class QuestsPlugin extends JavaPlugin {
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String action = args.length == 0 ? (sender instanceof Player ? "open" : "status") : args[0].toLowerCase(Locale.ROOT);
         switch (action) {
-            case "status" -> lang.send(sender,"status","count",core.quests().definitions().size());
+            case "status" -> {
+                if (!enabled) {
+                    lang.send(sender,"switched-off");
+                    var hint = core.settings().setupHint(sender,this);
+                    if (hint != null) core.compat().platform().sendMessage(sender,hint);
+                } else lang.send(sender,"status","count",core.quests().definitions().size());
+            }
             case "reload", "admin" -> {
                 if (!sender.hasPermission("vystormquests.admin")) lang.send(sender,"denied");
                 else if (action.equals("reload")) {
