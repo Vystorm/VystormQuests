@@ -16,3 +16,4 @@ permissions:
     default: op
     children:
       vystorm_core.config.vystormquests: true
+folia-supported: true

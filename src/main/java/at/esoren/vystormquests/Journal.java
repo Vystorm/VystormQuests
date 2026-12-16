@@ -18,7 +18,7 @@ final class Journal {
         int objectivePage;
     }
     private final QuestsPlugin plugin;
-    private final Map<UUID,View> views = new HashMap<>();
+    private final Map<UUID,View> views = new java.util.concurrent.ConcurrentHashMap<>();
     Journal(QuestsPlugin plugin) { this.plugin = plugin; }
     void begin(Player p, Location board) { var view = new View(); view.board = board; views.put(p.getUniqueId(),view); }
     void forget(Player p) { views.remove(p.getUniqueId()); }
@@ -60,7 +60,7 @@ final class Journal {
                 view.selected = q.id(); view.confirm = false; view.objectivePage = 0;
             });
             c.label(2,i-start,label(p,q.kind().name().toLowerCase(Locale.ROOT)));
-            c.label(4,i-start,label(p,state.status().name().toLowerCase(Locale.ROOT)));
+            c.label(4,i-start,statusLabel(p,q,state));
         }
         if (p.hasPermission("vystormquests.admin"))
             c.button(c.width()-1,rows,label(p,"edit"),() -> plugin.core.settings().config().open(p,plugin.getName()));
@@ -83,6 +83,8 @@ final class Journal {
             heading += " · " + plugin.lang.plain(p,"required","count",stage.required(),"total",stage.objectives().size());
         if (state.status() == ACCEPTED && state.deadline() > 0)
             heading += " · " + Math.max(0,state.deadline()-java.time.Instant.now().getEpochSecond())+" s";
+        String again = again(p,q,state);
+        if (again != null) heading += " · " + again;
         c.label(0,0,Component.text(heading));
         int footer = c.height()-1;
         int rows = footer-2;
@@ -132,6 +134,19 @@ final class Journal {
                 view.confirm = !view.confirm;
             });
         }
+    }
+    /** The status word, or "again in 42 min" for finished work that comes back. */
+    private Component statusLabel(Player p, Quest q, QuestState state) {
+        String again = again(p,q,state);
+        return again == null ? label(p,state.status().name().toLowerCase(Locale.ROOT)) : Component.text(again);
+    }
+    /** "Again in 42 min" (repeatable on cooldown) or "Done · new in 5 h 3 min" (finished daily or weekly), else null. */
+    String again(Player p, Quest q, QuestState state) {
+        long seconds = Availability.secondsUntil(q.kind(),q.cooldownSeconds(),state.status(),state.completedAt(),plugin.core.quests().rules(),java.time.Instant.now());
+        if (seconds < 0) return null;
+        Object[] parts = Availability.parts(seconds);
+        String time = plugin.lang.plain(p,(String) parts[0],Arrays.copyOfRange(parts,1,parts.length));
+        return plugin.lang.plain(p,state.status() == COOLDOWN ? "again-in" : "new-in","time",time);
     }
     private String progress(Player p, Quest.Objective o,int value) {
         return verb(p,o) + "  " + value + "/" + o.amount();

@@ -22,12 +22,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class QuestsPlugin extends JavaPlugin {
     API core;
     Lang lang;
-    private final Map<UUID,Set<String>> parked = new HashMap<>();
+    private final Map<UUID,Set<String>> parked = new java.util.concurrent.ConcurrentHashMap<>();
     private Journal journal;
     private TaskGroup tasks;
     private NamespacedKey boardKey;
     private String tab;
-    private boolean trackedLine;
+    private volatile boolean trackedLine;
     /** The HUD dock tile; null on Cores without {@code hud-dock}. */
     private QuestDock dock;
     private QuestRules previousRules;
@@ -37,8 +37,8 @@ public final class QuestsPlugin extends JavaPlugin {
     static final String SWITCH = "quests.enabled";
 
     @Override public void onEnable() {
-        if (!CoreApi.atLeast("0.84.0") || !CoreApi.has("quest-stages")) {
-            getLogger().severe("VystormQuests requires Vystorm Core with staged quest support (0.84.0 or newer).");
+        if (!CoreApi.atLeast("0.88.0") || !CoreApi.has("quest-stages")) {
+            getLogger().severe("VystormQuests requires Vystorm Core with staged quest support (0.88.0 or newer).");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -69,7 +69,7 @@ public final class QuestsPlugin extends JavaPlugin {
             boolean marked = "[quests]".equalsIgnoreCase(e.getLine(0)) && e.getPlayer().hasPermission("vystormquests.admin");
             var block = e.getBlock();
             if (!marked && !isBoard(block.getLocation())) return;
-            tasks.later(1, () -> {
+            tasks.regionLater(block.getLocation(), 1, () -> {
                 if (!(block.getState() instanceof Sign sign)) return;
                 if (marked && "[quests]".equalsIgnoreCase(sign.getLine(0))) sign.getPersistentDataContainer().set(boardKey,PersistentDataType.BYTE,(byte)1);
                 else sign.getPersistentDataContainer().remove(boardKey);
@@ -91,8 +91,9 @@ public final class QuestsPlugin extends JavaPlugin {
             core.gui().hub().refresh(e.getPlayer(),tab);
             refreshDock(e.getPlayer());
         });
-        tasks.timer(20,40,() -> {
-            for (Player player : getServer().getOnlinePlayers()) {
+        // Folia: the global timer only hands each player to his own thread.
+        tasks.timer(20,40,() -> tasks.eachPlayer(player -> {
+            {
                 UUID id = player.getUniqueId();
                 Set<String> current = Set.copyOf(core.quests().parked(id));
                 for (String quest : current) if (!parked.getOrDefault(id,Set.of()).contains(quest))
@@ -100,7 +101,7 @@ public final class QuestsPlugin extends JavaPlugin {
                 parked.put(id,current);
                 if (trackedLine) journal.showTracked(player);
             }
-        });
+        }));
     }
     private List<String> installStarters() {
         var folder = getDataFolder().toPath();

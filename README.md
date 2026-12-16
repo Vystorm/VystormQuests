@@ -4,7 +4,7 @@ Give players village contracts, rotating work and multi-step quest lines. The jo
 
 ## Installation
 
-Install **Vystorm Core 0.84.0 or newer** and **VystormQuests 0.2.0** in the server’s plugins directory and restart. The compatibility target is Paper 1.20.6 through 26.x, with the shared Bukkit API used for sign interactions. Use the Java version required by your server. Vault and an economy provider are optional for money rewards.
+Install **Vystorm Core 0.88.0 or newer** and **VystormQuests 0.3.0** in the server’s plugins directory and restart. The compatibility target is Paper 1.20.6 through 26.x, with the shared Bukkit API used for sign interactions. Use the Java version required by your server. Vault and an economy provider are optional for money rewards.
 
 ## Playing
 
@@ -14,7 +14,7 @@ An administrator can create a **quest board** by writing `[quests]` on the first
 
 ## Rotations and progress
 
-The default journal holds five active quests. Two daily slots and one weekly slot reset at 04:00 UTC. Weekly rotations start on Monday. One daily reroll changes the offers while preserving accepted quests and the slot limit. Unfinished quests carry over. A completed chain prerequisite stays unlocked after abandoning its successor.
+The default journal holds five active quests. Two daily slots and one weekly slot reset at 04:00 UTC. Weekly rotations start on Monday. One daily reroll changes the offers while preserving accepted quests and the slot limit. Unfinished quests carry over. A completed chain prerequisite stays unlocked after abandoning its successor. Finished work that comes back says when: a repeatable quest on cooldown shows "Again in 42 min", a finished daily or weekly quest "Done · new in 18 h 0 min" (until the next reset).
 
 Use `config.yml` to change the limits, reset time, IANA time zone, personal or server-wide rotation, daily reroll, tracked action bar and nearby party sharing. With sharing enabled, an observed action also advances matching accepted objectives of online party members within 32 blocks. Board deliveries use the inventory of the player handing in the items.
 
