@@ -1,4 +1,4 @@
-package at.esoren.vystormquests;
+package at.esoren.vystormquests.journal;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;

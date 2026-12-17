@@ -1,5 +1,7 @@
 package at.esoren.vystormquests;
 
+import at.esoren.vystormquests.catalog.QuestCatalog;
+
 import static org.junit.jupiter.api.Assertions.*;
 import java.nio.charset.StandardCharsets;
 import java.io.InputStreamReader;

@@ -1,4 +1,6 @@
-package at.esoren.vystormquests;
+package at.esoren.vystormquests.journal;
+
+import at.esoren.vystormquests.QuestsRuntime;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -13,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 class JournalTest {
     @Test void deliveryChecksTheBoardAgainAtClickTime() {
-        var plugin = mock(QuestsPlugin.class);
+        var plugin = mock(QuestsRuntime.class);
         plugin.core = mock(API.class);
         plugin.lang = mock(Lang.class);
         var manager = mock(QuestInterface.class);
@@ -51,7 +53,7 @@ class JournalTest {
         verify(manager).turnIn(player,quest.id(),0);
     }
     @Test void chestSizedJournalAcceptsTracksAndRequiresSecondClickToAbandon() {
-        var plugin = mock(QuestsPlugin.class);
+        var plugin = mock(QuestsRuntime.class);
         plugin.core = mock(API.class);
         plugin.lang = mock(Lang.class);
         var manager = mock(QuestInterface.class);
@@ -96,7 +98,7 @@ class JournalTest {
     }
 
     @Test void journalRevealsHiddenStageAfterAcceptAndRoutesChoiceThroughManager() {
-        var plugin = mock(QuestsPlugin.class);
+        var plugin = mock(QuestsRuntime.class);
         plugin.core = mock(API.class);
         plugin.lang = mock(Lang.class);
         var manager = mock(QuestInterface.class);

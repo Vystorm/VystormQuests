@@ -1,4 +1,6 @@
-package at.esoren.vystormquests;
+package at.esoren.vystormquests.journal;
+
+import at.esoren.vystormquests.QuestsRuntime;
 
 import Vystorm.vystorm_core.quest.Quest;
 import Vystorm.vystorm_core.quest.QuestInterface;
@@ -21,23 +23,23 @@ import org.bukkit.entity.Player;
  * stage, then the first open objective with a progress bar. A tile has a fixed size in Core, so there is one tile per
  * count ({@code tracker-1} to {@code tracker-3}); only the one that matches the player's count shows, the others return
  * an empty view. All three are linked to the journal tab, so one pin or X there moves them together. Redrawn only when a
- * quest changes. Only loaded when Core has the dock, so older Cores never see this class. Server thread only.
+ * quest changes. Only loaded when Core has the dock, so older Cores never see this class. Server thread only. Internal, not API.
  */
-final class QuestDock {
-    static final String CAPABILITY = "hud-dock";
+public final class QuestDock {
+    public static final String CAPABILITY = "hud-dock";
     static final String TAB = "journal";
     static final int MAX = 3;
     static final int BAR = 56;
 
     /** One quest on the tile: title, stage text, label of the first open objective and its progress 0..1. */
-    record Entry(String title, String stage, String objective, double progress) {}
+    public record Entry(String title, String stage, String objective, double progress) {}
 
-    private final QuestsPlugin plugin;
+    private final QuestsRuntime plugin;
     private final Dock dock;
 
-    QuestDock(QuestsPlugin plugin) {
+    public QuestDock(QuestsRuntime plugin) {
         this.plugin = plugin;
-        this.dock = plugin.core.gui().dock().of(plugin);
+        this.dock = plugin.core.gui().dock().of(plugin.host);
         for (int count = 1; count <= MAX; count++) {
             final int wanted = count;
             dock.register(DockTile.of(tile(count), Component.text(plugin.lang.plain((Player) null, "dock-title")), count).inHubTab(TAB),
@@ -47,11 +49,11 @@ final class QuestDock {
 
     static String tile(int count) { return "tracker-" + count; }
 
-    void update(Player player) {
+    public void update(Player player) {
         for (int count = 1; count <= MAX; count++) dock.update(player, tile(count));
     }
 
-    void close() {
+    public void close() {
         for (int count = 1; count <= MAX; count++) dock.unregister(tile(count));
     }
 
@@ -72,7 +74,7 @@ final class QuestDock {
     }
 
     /** Tracked quest first, then the other accepted quests; each with its first open objective. */
-    static List<Entry> entries(QuestInterface quests, UUID player, BiFunction<Quest, Quest.Objective, String> label,
+    public static List<Entry> entries(QuestInterface quests, UUID player, BiFunction<Quest, Quest.Objective, String> label,
                                java.util.function.Function<Quest, String> title) {
         String tracked = quests.tracked(player);
         List<Quest> accepted = new ArrayList<>();

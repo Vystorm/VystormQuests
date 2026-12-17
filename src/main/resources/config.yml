@@ -11,3 +11,7 @@ personal-rotation: true
 daily-reroll: true
 party-share: false
 tracked-line: true
+# Quests at work places of other plugins (mill, bakery, mine of a WorldForge town); needs Vystorm Core 0.88.2.
+work-places: true
+# Finished quests as a ranking for Vystorm Boards and placeholders: vystormquests:completed
+rankings: true

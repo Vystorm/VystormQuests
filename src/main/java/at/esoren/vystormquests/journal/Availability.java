@@ -1,4 +1,4 @@
-package at.esoren.vystormquests;
+package at.esoren.vystormquests.journal;
 
 import Vystorm.vystorm_core.quest.Quest;
 import Vystorm.vystorm_core.quest.QuestRules;

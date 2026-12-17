@@ -1,4 +1,4 @@
-package at.esoren.vystormquests;
+package at.esoren.vystormquests.catalog;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.io.InputStreamReader;

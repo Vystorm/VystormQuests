@@ -53,6 +53,8 @@ Select **Edit quests** in the journal or open `/quests admin` for Core’s confi
 | `visit` | Exact `world:x:y:z` block or Core region key entered |
 | `talk`, `interact` | Right-clicked entity type, or block material for interact |
 | `custom`, provider objective | Value signalled through the Core quest API |
+| `vystormquests:work-deliver` | Work place and item, e.g. `mill/WHEAT`, `miller/WHEAT` or `snap:t1/p3/WHEAT`: right-click the input chest with the item (Core 0.88.2, WorldForge town) |
+| `vystormquests:work-help` | Work place, e.g. `mill`, `miner` or `snap:t1/p3`; the amount is seconds spent at its station |
 
 Use `*` for any target on observed objectives. Quest kinds are `once`, `daily`, `weekly` and `repeatable`. Add `prerequisite: village_stores` for a local chain or use a fully qualified external quest ID. For translatable titles, use `'@language-key'` and add the key to the language files. Reward commands run as console. Item rewards wait in the Core reward pouch until the player has room.
 

@@ -1,4 +1,4 @@
-package at.esoren.vystormquests;
+package at.esoren.vystormquests.catalog;
 
 import Vystorm.vystorm_core.quest.Quest;
 import java.io.IOException;
@@ -10,7 +10,8 @@ import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-final class QuestCatalog {
+/** Reads quest definitions from quests.yml and the quests/ folder into Core quests. Any thread (no server state). Internal, not API. */
+public final class QuestCatalog {
     private static ConfigurationSection section(ConfigurationSection parent,String key) {
         var section = parent.getConfigurationSection(key);
         if (section == null) throw new IllegalArgumentException("Expected a section at " + parent.getCurrentPath() + "." + key);
@@ -119,7 +120,7 @@ final class QuestCatalog {
         }
         return List.copyOf(valid);
     }
-    static List<Quest> read(ConfigurationSection yaml) {
+    public static List<Quest> read(ConfigurationSection yaml) {
         Consumer<String> strict = message -> { throw new IllegalArgumentException(message); };
         var all = new LinkedHashMap<String,Quest>();
         rows(yaml,all,strict);
@@ -158,7 +159,7 @@ final class QuestCatalog {
         try { one.loadFromString("quests:\n"+String.join("\n",block)); rows(one,all,errors); }
         catch (Exception failure) { errors.accept(block.getFirst().strip()+" — "+failure.getMessage()); }
     }
-    static List<Quest> load(Path folder,Consumer<String> errors) throws IOException {
+    public static List<Quest> load(Path folder,Consumer<String> errors) throws IOException {
         var all = new LinkedHashMap<String,Quest>();
         var aggregate = folder.resolve("quests.yml");
         if (Files.exists(aggregate)) {

@@ -34,12 +34,12 @@ class SetupGameplayTest {
     @Test void givenConfigWithoutTheKey_whenRead_thenQuestsStayOn() throws Exception {
         var old = new YamlConfiguration();
         old.loadFromString("accept-limit: 5\ndaily-slots: 2\n");
-        assertTrue(QuestsPlugin.enabled(old), "0.1.0 configs have no quests.enabled");
+        assertTrue(QuestsRuntime.enabled(old), "0.1.0 configs have no quests.enabled");
         var off = new YamlConfiguration();
         off.loadFromString("quests:\n  enabled: false\n");
-        assertFalse(QuestsPlugin.enabled(off));
+        assertFalse(QuestsRuntime.enabled(off));
         var on = new YamlConfiguration();
         on.loadFromString("quests:\n  enabled: true\n");
-        assertTrue(QuestsPlugin.enabled(on));
+        assertTrue(QuestsRuntime.enabled(on));
     }
 }

@@ -1,4 +1,6 @@
-package at.esoren.vystormquests;
+package at.esoren.vystormquests.journal;
+
+import at.esoren.vystormquests.QuestsRuntime;
 
 import Vystorm.vystorm_core.hub.HubCanvas;
 import Vystorm.vystorm_core.quest.*;
@@ -8,8 +10,8 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
-/** The hub draws the same controls on its screen and chest canvases. */
-final class Journal {
+/** The quest journal tab: the hub draws the same controls on its screen and chest canvases. Server thread only (Folia: the player's thread). Internal, not API. */
+public final class Journal {
     private static final class View {
         Location board;
         String selected = "";
@@ -17,12 +19,12 @@ final class Journal {
         int page;
         int objectivePage;
     }
-    private final QuestsPlugin plugin;
+    private final QuestsRuntime plugin;
     private final Map<UUID,View> views = new java.util.concurrent.ConcurrentHashMap<>();
-    Journal(QuestsPlugin plugin) { this.plugin = plugin; }
-    void begin(Player p, Location board) { var view = new View(); view.board = board; views.put(p.getUniqueId(),view); }
-    void forget(Player p) { views.remove(p.getUniqueId()); }
-    String title(Player p, Quest q) {
+    public Journal(QuestsRuntime plugin) { this.plugin = plugin; }
+    public void begin(Player p, Location board) { var view = new View(); view.board = board; views.put(p.getUniqueId(),view); }
+    public void forget(Player p) { views.remove(p.getUniqueId()); }
+    public String title(Player p, Quest q) {
         return q.title().startsWith("@") ? plugin.lang.plain(p,q.title().substring(1)) : q.title();
     }
     private Component label(Player p,String key,Object... values) { return plugin.lang.component(p,key,values); }
@@ -33,7 +35,7 @@ final class Journal {
         return view.board != null && view.board.getWorld() == p.getWorld()
                 && view.board.distanceSquared(p.getLocation()) <= 36 && plugin.isBoard(view.board);
     }
-    void render(HubCanvas c, Player p) {
+    public void render(HubCanvas c, Player p) {
         View view = views.computeIfAbsent(p.getUniqueId(),id -> new View());
         var quests = plugin.core.quests();
         var all = quests.definitions();
@@ -152,12 +154,16 @@ final class Journal {
         return verb(p,o) + "  " + value + "/" + o.amount();
     }
     /** "Defeat zombie": the objective's verb and target. */
-    String verb(Player p, Quest.Objective o) { return action(p,o) + " " + o.target(); }
-    /** "Defeat": only the objective's verb (the narrow HUD tile has no room for the target). */
-    String action(Player p, Quest.Objective o) {
-        return plugin.lang.has("obj-"+o.type()) ? plugin.lang.plain(p,"obj-"+o.type()) : o.type();
+    String verb(Player p, Quest.Objective o) {
+        // work places: "mill/WHEAT" reads as "mill: wheat"
+        return action(p,o) + " " + (o.type().startsWith("vystormquests:work-") ? o.target().replace("/",": ").toLowerCase(Locale.ROOT) : o.target());
     }
-    void showTracked(Player p) {
+    /** "Defeat": only the objective's verb (the narrow HUD tile has no room for the target). */
+    public String action(Player p, Quest.Objective o) {
+        String key = "obj-"+o.type().replace("vystormquests:","");
+        return plugin.lang.has(key) ? plugin.lang.plain(p,key) : o.type();
+    }
+    public void showTracked(Player p) {
         var quests = plugin.core.quests();
         var id = quests.tracked(p.getUniqueId());
         if (id.isEmpty()) return;

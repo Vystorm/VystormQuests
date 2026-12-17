@@ -1,3 +1,11 @@
+## 0.4.0 - 2026-12-17
+
+- Requires Vystorm Core 0.88.0 or newer. Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Apart from the points above, commands, permissions, configs and saved data stay the same.
+- Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features VystormQuests` or in the setup wizard (`/vadmin setup VystormQuests`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.
+- Quests at work places: bring wheat to the mill, help at the mill, bakery or mine of a WorldForge town. Four built-in daily quests appear as soon as such a building stands, and the objective types `vystormquests:work-deliver` and `vystormquests:work-help` are free for your own quests. Right-click the input chest with the goods, or stand at the work place. Switch `work-places` (default on, Core 0.88.2 or newer).
+- New ranking `vystormquests:completed` (finished quests, offline players included, counted from this version on) for Vystorm Boards and placeholders. Switch `rankings` (default on).
+- With Vystorm Core 0.88.2 `mine` objectives no longer count ores and stone a player placed himself, and trees felled by CustomTrees and fields harvested with Vystorm Farms count once per block.
+
 ## 0.3.0 - 2026-12-16
 
 - Runs on Folia: the journal reminders and the quest board signs are handled on the thread of each player or sign, so the plugin can be used on Folia servers as well as on Paper, Purpur and Spigot.

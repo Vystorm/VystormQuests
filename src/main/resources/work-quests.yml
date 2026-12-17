@@ -1,0 +1,43 @@
+# Built-in quests for work places (WorldForge snap towns). Each one appears only while a matching place exists.
+# To change one, add a quest with the same ID to quests.yml or quests/<ID>.yml.
+quests:
+  mill-grain:
+    title: '@starter-mill-grain'
+    kind: daily
+    objectives:
+      first:
+        type: 'vystormquests:work-deliver'
+        target: 'mill/WHEAT'
+        amount: 16
+    reward:
+      experience: 20
+  mill-help:
+    title: '@starter-mill-help'
+    kind: daily
+    objectives:
+      first:
+        type: 'vystormquests:work-help'
+        target: 'mill'
+        amount: 60
+    reward:
+      experience: 15
+  mine-help:
+    title: '@starter-mine-help'
+    kind: daily
+    objectives:
+      first:
+        type: 'vystormquests:work-help'
+        target: 'mine'
+        amount: 60
+    reward:
+      experience: 15
+  bakery-help:
+    title: '@starter-bakery-help'
+    kind: daily
+    objectives:
+      first:
+        type: 'vystormquests:work-help'
+        target: 'bakery'
+        amount: 60
+    reward:
+      experience: 15
