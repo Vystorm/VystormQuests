@@ -52,6 +52,29 @@ class JournalTest {
         turnIn.getValue().run();
         verify(manager).turnIn(player,quest.id(),0);
     }
+    @Test void listRowShowsKindAndStatusInOneCell() {
+        var plugin = mock(QuestsRuntime.class);
+        plugin.core = mock(API.class);
+        plugin.lang = mock(Lang.class,call -> call.getMethod().getName().equals("component")
+                ? Component.text((String) call.getArgument(1)) : RETURNS_DEFAULTS.answer(call));
+        var manager = mock(QuestInterface.class);
+        when(plugin.core.quests()).thenReturn(manager);
+        when(manager.rules()).thenReturn(QuestRules.DEFAULT);
+        var q = new Quest("test:stone","Stone",List.of(new Quest.Objective("break","STONE",1)),Quest.Kind.REPEATABLE,"",0,Quest.Reward.EMPTY);
+        when(manager.definitions()).thenReturn(List.of(q));
+        var player = mock(Player.class);
+        var uuid = UUID.randomUUID();
+        when(player.getUniqueId()).thenReturn(uuid);
+        when(manager.state(uuid,q.id())).thenReturn(new QuestState(QuestState.Status.ACCEPTED,List.of(0),0));
+        var canvas = mock(HubCanvas.class);
+        when(canvas.width()).thenReturn(11);
+        when(canvas.height()).thenReturn(7);
+        new Journal(plugin).render(canvas,player);
+        var cell = org.mockito.ArgumentCaptor.forClass(Component.class);
+        verify(canvas).label(eq(2),eq(0),cell.capture());
+        assertEquals("repeatable · accepted",net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(cell.getValue()));
+        verify(canvas,never()).label(eq(4),eq(0),any());
+    }
     @Test void chestSizedJournalAcceptsTracksAndRequiresSecondClickToAbandon() {
         var plugin = mock(QuestsRuntime.class);
         plugin.core = mock(API.class);

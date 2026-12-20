@@ -36,4 +36,15 @@ class LanguagesTest {
             }
         }
     }
+    /** Hub tab caption and the journal's kind words must fit their screen cells (tab was cut to "Quest jo…"). */
+    @Test void tabCaptionAndKindWordsStayShort() throws Exception {
+        for (String code : List.of("en","de","fr","it","pt_br","ru","zh_cn")) {
+            var lang = load("/lang/" + code + ".yml");
+            assertTrue(lang.getString("journal").codePointCount(0,lang.getString("journal").length()) <= 9,code + "/journal");
+            for (String key : List.of("once","repeatable","daily","weekly")) {
+                String value = lang.getString(key);
+                assertTrue(value.codePointCount(0,value.length()) <= 11,code + "/" + key + " " + value);
+            }
+        }
+    }
 }

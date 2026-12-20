@@ -1,3 +1,9 @@
+## 0.5.0 - 2026-12-20
+
+- Quest journal: the hub tab is now called "Quests" (it was cut to "Quest jo…" on screen menus), in all seven languages.
+- Each quest row shows its kind and status in one line, for example "Daily · Active", instead of two separate cells; the kind is no longer cut to "Repe…" next to a long quest name. The kind words are shorter in several languages (English "Once" and "Repeat").
+- A paused quest whose definition is missing says "Paused – missing" in the list instead of a long sentence that did not fit.
+
 ## 0.4.0 - 2026-12-17
 
 - Requires Vystorm Core 0.88.0 or newer. Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Apart from the points above, commands, permissions, configs and saved data stay the same.

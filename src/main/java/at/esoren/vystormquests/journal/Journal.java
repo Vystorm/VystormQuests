@@ -54,15 +54,15 @@ public final class Journal {
             Quest q = all.stream().filter(entry -> entry.id().equals(id)).findFirst().orElse(null);
             if (q == null) {
                 c.label(0,i-start,Component.text(id));
-                c.label(4,i-start,label(p,"parked"));
+                c.label(2,i-start,label(p,"parked"));
                 continue;
             }
             var state = quests.state(p.getUniqueId(),q.id());
             button(c,0,i-start,Component.text(title(p,q)),p,() -> {
                 view.selected = q.id(); view.confirm = false; view.objectivePage = 0;
             });
-            c.label(2,i-start,label(p,q.kind().name().toLowerCase(Locale.ROOT)));
-            c.label(4,i-start,statusLabel(p,q,state));
+            // one line "Daily · Active": a lone kind word between a long title and the status was cut to "Repe…" on screens
+            c.label(2,i-start,joined(label(p,q.kind().name().toLowerCase(Locale.ROOT)),statusLabel(p,q,state)));
         }
         if (p.hasPermission("vystormquests.admin"))
             c.button(c.width()-1,rows,label(p,"edit"),() -> plugin.core.settings().config().open(p,plugin.getName()));
@@ -136,6 +136,11 @@ public final class Journal {
                 view.confirm = !view.confirm;
             });
         }
+    }
+    /** "Daily · Active": kind and status in one list cell. */
+    static Component joined(Component kind, Component status) {
+        if (kind == null) return status;
+        return status == null ? kind : Component.empty().append(kind).append(Component.text(" · ")).append(status);
     }
     /** The status word, or "again in 42 min" for finished work that comes back. */
     private Component statusLabel(Player p, Quest q, QuestState state) {
