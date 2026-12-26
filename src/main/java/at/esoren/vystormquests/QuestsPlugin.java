@@ -1,8 +1,6 @@
 package at.esoren.vystormquests;
 
 import Vystorm.vystorm_core.CoreApi;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -24,9 +22,5 @@ public final class QuestsPlugin extends JavaPlugin {
 
     @Override public void onDisable() {
         if (runtime != null) runtime.disable();
-    }
-
-    @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        return runtime != null && runtime.command(sender, command, label, args);
     }
 }

@@ -91,3 +91,15 @@ rankings: "Classement des quêtes"
 rankings-desc: "Proposer les quêtes terminées comme classement pour Vystorm Boards et les placeholders."
 ranking-completed: "Quêtes terminées"
 ranking-completed-desc: "Quêtes terminées par un joueur"
+commands:
+  quests:
+    description: "Ouvre le journal de quêtes ou affiche leur état"
+    sub:
+      open:
+        description: "Ouvre ton journal de quêtes"
+      status:
+        description: "Affiche le nombre de quêtes enregistrées"
+      reload:
+        description: "Recharge config.yml et les fichiers de quêtes"
+      admin:
+        description: "Ouvre les réglages des quêtes"

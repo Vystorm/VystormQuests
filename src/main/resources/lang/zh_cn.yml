@@ -91,3 +91,15 @@ rankings: "任务排行榜"
 rankings-desc: "将已完成的任务作为排行榜提供给 Vystorm Boards 和占位符。"
 ranking-completed: "已完成任务"
 ranking-completed-desc: "玩家完成的任务数"
+commands:
+  quests:
+    description: "打开任务日志或显示任务状态"
+    sub:
+      open:
+        description: "打开你的任务日志"
+      status:
+        description: "显示已注册的任务数量"
+      reload:
+        description: "重新加载 config.yml 和任务文件"
+      admin:
+        description: "打开任务设置"

@@ -91,3 +91,15 @@ rankings: "Quest ranking"
 rankings-desc: "Offer finished quests as a ranking for Vystorm Boards and placeholders."
 ranking-completed: "Finished quests"
 ranking-completed-desc: "Quests a player has finished"
+commands:
+  quests:
+    description: "Open the quest journal or show quest status"
+    sub:
+      open:
+        description: "Open your quest journal"
+      status:
+        description: "Show how many quests are registered"
+      reload:
+        description: "Reload config.yml and the quest files"
+      admin:
+        description: "Open the quest settings"

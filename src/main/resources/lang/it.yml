@@ -91,3 +91,15 @@ rankings: "Classifica delle missioni"
 rankings-desc: "Offre le missioni completate come classifica per Vystorm Boards e i segnaposto."
 ranking-completed: "Missioni completate"
 ranking-completed-desc: "Missioni completate da un giocatore"
+commands:
+  quests:
+    description: "Apre il diario delle missioni o ne mostra lo stato"
+    sub:
+      open:
+        description: "Apri il tuo diario delle missioni"
+      status:
+        description: "Mostra quante missioni sono registrate"
+      reload:
+        description: "Ricarica config.yml e i file delle missioni"
+      admin:
+        description: "Apre le impostazioni delle missioni"

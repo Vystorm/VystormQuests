@@ -105,4 +105,26 @@ class QuestCatalogTest {
         assertEquals(java.util.Set.copyOf(expected),java.util.Set.copyOf(QuestCatalog.load(dir,errors::add)));
         assertTrue(errors.isEmpty());
     }
+
+    @Test void badTimeWindowIsSkippedWithAWarningAndTheQuestStaysValid(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        var folder = java.nio.file.Files.createDirectory(dir.resolve("quests"));
+        java.nio.file.Files.writeString(folder.resolve("night.yml"),"""
+                title: Night
+                stages:
+                  watch:
+                    objectives:
+                      zombies: {type: kill, target: zombie, amount: 3}
+                    conditions:
+                      from: '25:00'
+                      until: '06:00'
+                """);
+        var warnings = new java.util.ArrayList<String>();
+        var quests = QuestCatalog.load(dir,warnings::add);
+        assertEquals(1,quests.size(),String.valueOf(warnings));
+        var conditions = quests.getFirst().stages().getFirst().conditions();
+        assertNull(conditions.from());
+        assertNull(conditions.until());
+        assertEquals(1,warnings.size(),String.valueOf(warnings));
+        assertTrue(warnings.getFirst().contains("25:00"),warnings.getFirst());
+    }
 }

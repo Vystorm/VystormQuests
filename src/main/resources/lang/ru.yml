@@ -91,3 +91,15 @@ rankings: "Рейтинг заданий"
 rankings-desc: "Предлагать выполненные задания как рейтинг для Vystorm Boards и плейсхолдеров."
 ranking-completed: "Выполненные задания"
 ranking-completed-desc: "Задания, выполненные игроком"
+commands:
+  quests:
+    description: "Открыть журнал заданий или показать их состояние"
+    sub:
+      open:
+        description: "Открыть ваш журнал заданий"
+      status:
+        description: "Показать, сколько заданий зарегистрировано"
+      reload:
+        description: "Перезагрузить config.yml и файлы заданий"
+      admin:
+        description: "Открыть настройки заданий"

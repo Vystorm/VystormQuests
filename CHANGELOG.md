@@ -1,3 +1,10 @@
+## 0.5.1 - 2026-12-26
+
+- A wrong `time-zone` or `reset-time` in config.yml no longer stops the plugin from starting. It falls back to UTC or 04:00 and writes a warning with the wrong value to the console.
+- A quest stage with an unreadable `from`/`until` time is no longer thrown out: only that time window is ignored (the stage is open all day), with a warning naming the value.
+- `/quests` now has tab completion and help, and shows only the subcommands a player may use (`open`, `status`, and for admins `reload` and `admin`). Command descriptions come in all eight languages.
+- Right-clicking blocks is cheaper: only signs are checked for quest boards.
+
 ## 0.5.0 - 2026-12-20
 
 - Quest journal: the hub tab is now called "Quests" (it was cut to "Quest jo…" on screen menus), in all seven languages.

@@ -25,7 +25,7 @@ class SetupGameplayTest {
             assertFalse(gameplay.inertValues().containsKey(t(stays)), stays + " only refines quests");
         assertEquals(true, gameplay.values(gameplay.groupsOf("all"), target -> Boolean.TRUE).get(t("quests.enabled")));
         for (var group : gameplay.groups())
-            for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+            for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
                 assertFalse(group.label().getOrDefault(code, "").isBlank(), group.id() + " label " + code);
                 assertFalse(group.description().getOrDefault(code, "").isBlank(), group.id() + " description " + code);
             }

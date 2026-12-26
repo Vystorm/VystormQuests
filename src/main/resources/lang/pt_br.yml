@@ -91,3 +91,15 @@ rankings: "Ranking de missões"
 rankings-desc: "Oferecer missões concluídas como ranking para o Vystorm Boards e placeholders."
 ranking-completed: "Missões concluídas"
 ranking-completed-desc: "Missões que um jogador concluiu"
+commands:
+  quests:
+    description: "Abre o diário de missões ou mostra o status"
+    sub:
+      open:
+        description: "Abre seu diário de missões"
+      status:
+        description: "Mostra quantas missões estão registradas"
+      reload:
+        description: "Recarrega o config.yml e os arquivos de missões"
+      admin:
+        description: "Abre as configurações de missões"

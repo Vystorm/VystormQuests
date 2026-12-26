@@ -2,14 +2,23 @@
 # tracked and [quests] signs stay plain signs; the journal stays open and players keep their entries.
 quests:
   enabled: true
+# How many quests one player can have accepted at the same time (at least 1).
 accept-limit: 5
+# How many daily quests are offered. 0 = none.
 daily-slots: 2
+# How many weekly quests are offered, 0 = none. New ones come on Monday.
 weekly-slots: 1
+# Time of day when new quests are offered, as HH:MM in quotes.
 reset-time: '04:00'
+# Time zone for reset-time, e.g. UTC, Europe/Berlin or America/New_York.
 time-zone: UTC
+# true = every player gets own offers. false = the same offers for the whole server.
 personal-rotation: true
+# Each player may exchange the daily offers once per day.
 daily-reroll: true
+# true = what one player does also counts for party members within 32 blocks who accepted the same quest.
 party-share: false
+# Shows the goal of the tracked quest above the hotbar.
 tracked-line: true
 # Quests at work places of other plugins (mill, bakery, mine of a WorldForge town); needs Vystorm Core 0.88.2.
 work-places: true

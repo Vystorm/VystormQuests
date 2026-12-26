@@ -8,6 +8,7 @@ import at.esoren.vystormquests.ranking.CompletedQuests;
 
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
+import Vystorm.vystorm_core.commands.CommandSpec;
 import Vystorm.vystorm_core.hub.HubTab;
 import Vystorm.vystorm_core.lang.Lang;
 import Vystorm.vystorm_core.quest.*;
@@ -75,6 +76,7 @@ public final class QuestsRuntime {
         completed.load(completedFile,message -> host.getLogger().severe(message));
         lang = core.lang().register(host);
         reloadCatalog();
+        core.command().register(host,lang,commandSpec(this));
         if (work != null) core.offers().uses(host,Vystorm.vystorm_core.offer.WorkPlaces.CONTRACT,lang.ref("work-places"),() -> enabled && host.getConfig().getBoolean(WORK,true));
         tasks = core.tasks().of(host,"journal");
         journal = new Journal(this);
@@ -172,8 +174,13 @@ public final class QuestsRuntime {
             throw new IllegalStateException("Could not install quest definitions",failure);
         }
     }
+    /** Sign block types (all wood kinds, wall and hanging signs); a field so tests need no server for block tags. */
+    java.util.function.Predicate<Material> signs = type -> Tag.ALL_SIGNS.isTagged(type);
+    /** Only a sign can be a board: the block type is checked first, so a click on any other block loads no block state. */
     public boolean isBoard(Location location) {
-        return location != null && location.getBlock().getState() instanceof Sign sign &&
+        if (location == null) return false;
+        var block = location.getBlock();
+        return signs.test(block.getType()) && block.getState() instanceof Sign sign &&
                 sign.getPersistentDataContainer().has(boardKey,PersistentDataType.BYTE);
     }
     public void refresh(Player p) { core.gui().hub().refresh(p,tab); refreshDock(p); }
@@ -227,7 +234,8 @@ public final class QuestsRuntime {
             return;
         }
         var next = new QuestRules(c.getInt("accept-limit"),c.getInt("daily-slots"),c.getInt("weekly-slots"),
-                c.getBoolean("personal-rotation"),ZoneId.of(c.getString("time-zone","UTC")),LocalTime.parse(c.getString("reset-time","04:00")),
+                c.getBoolean("personal-rotation"),zone(c.getString("time-zone","UTC"),host.getLogger()::warning),
+                resetTime(c.getString("reset-time","04:00"),host.getLogger()::warning),
                 c.getBoolean("daily-reroll"),c.getBoolean("party-share"));
         List<Quest> entries;
         try { entries = QuestCatalog.load(host.getDataFolder().toPath(),message -> host.getLogger().warning("Quest catalog: "+message)); }
@@ -255,6 +263,24 @@ public final class QuestsRuntime {
     private static boolean usesWork(Quest quest) {
         return quest.stages().stream().flatMap(stage -> stage.objectives().stream()).anyMatch(o -> o.type().startsWith("vystormquests:work-"));
     }
+    /** config.yml time-zone; an unknown zone falls back to UTC with a console warning naming the value. */
+    static ZoneId zone(String value, java.util.function.Consumer<String> warning) {
+        if (value == null || value.isBlank()) return ZoneId.of("UTC");
+        try { return ZoneId.of(value.trim()); }
+        catch (DateTimeException bad) {
+            warning.accept("config.yml time-zone '"+value+"' is not a known time zone; using UTC.");
+            return ZoneId.of("UTC");
+        }
+    }
+    /** config.yml reset-time (HH:MM); an unreadable time falls back to 04:00 with a console warning naming the value. */
+    static LocalTime resetTime(String value, java.util.function.Consumer<String> warning) {
+        if (value == null || value.isBlank()) return LocalTime.of(4,0);
+        try { return LocalTime.parse(value.trim()); }
+        catch (DateTimeException bad) {
+            warning.accept("config.yml reset-time '"+value+"' is not a time of day as HH:MM; using 04:00.");
+            return LocalTime.of(4,0);
+        }
+    }
     /** The master switch; a config without the key (servers from 0.1.0) counts as on. */
     static boolean enabled(org.bukkit.configuration.ConfigurationSection config) { return config.getBoolean(SWITCH,true); }
     /** Saves and releases everything; called by {@link QuestsPlugin#onDisable()}. */
@@ -268,31 +294,37 @@ public final class QuestsRuntime {
             if (appliedRules != null && appliedRules.equals(quests.rules())) quests.configure(previousRules);
         }
     }
-    /** {@code /quests [status|reload|admin|open]}; false shows the plugin.yml usage. */
-    boolean command(CommandSender sender, Command command, String label, String[] args) {
-        String action = args.length == 0 ? (sender instanceof Player ? "open" : "status") : args[0].toLowerCase(Locale.ROOT);
-        switch (action) {
-            case "status" -> {
-                if (!enabled) {
-                    lang.send(sender,"switched-off");
-                    var hint = core.settings().setupHint(sender,host);
-                    if (hint != null) core.compat().platform().sendMessage(sender,hint);
-                } else lang.send(sender,"status","count",core.quests().definitions().size());
-            }
-            case "reload", "admin" -> {
-                if (!sender.hasPermission("vystormquests.admin")) lang.send(sender,"denied");
-                else if (action.equals("reload")) {
-                    try { reloadCatalog(); lang.send(sender,"reloaded"); }
-                    catch (RuntimeException failure) { lang.send(sender,"invalid","reason",failure.getMessage()); }
-                } else if (sender instanceof Player p) core.settings().config().open(p,getName());
-                else lang.send(sender,"console");
-            }
-            case "open" -> {
-                if (sender instanceof Player p && p.hasPermission("vystormquests.play")) open(p,null);
-                else lang.send(sender,"denied");
-            }
-            default -> { return false; }
-        }
-        return true;
+    /**
+     * {@code /quests [open|status|reload|admin]} through Core's command manager (help, tab completion, localized
+     * descriptions under {@code commands.quests}). Without arguments a player opens the journal, the console gets the
+     * status. {@code r} may be null in tests that only check the tree.
+     */
+    static CommandSpec commandSpec(QuestsRuntime r) {
+        return CommandSpec.command("quests")
+                .executes(ctx -> { if (ctx.isPlayer()) r.openCommand(ctx.sender()); else r.status(ctx.sender()); })
+                .sub("open", s -> s.permission("vystormquests.play").executes(ctx -> r.openCommand(ctx.sender())))
+                .sub("status", s -> s.executes(ctx -> r.status(ctx.sender())))
+                .sub("reload", s -> s.permission("vystormquests.admin").executes(ctx -> r.reload(ctx.sender())))
+                .sub("admin", s -> s.permission("vystormquests.admin").executes(ctx -> r.admin(ctx.sender())))
+                .build();
+    }
+    void status(CommandSender sender) {
+        if (!enabled) {
+            lang.send(sender,"switched-off");
+            var hint = core.settings().setupHint(sender,host);
+            if (hint != null) core.compat().platform().sendMessage(sender,hint);
+        } else lang.send(sender,"status","count",core.quests().definitions().size());
+    }
+    void reload(CommandSender sender) {
+        try { reloadCatalog(); lang.send(sender,"reloaded"); }
+        catch (RuntimeException failure) { lang.send(sender,"invalid","reason",failure.getMessage()); }
+    }
+    void admin(CommandSender sender) {
+        if (sender instanceof Player p) core.settings().config().open(p,getName());
+        else lang.send(sender,"console");
+    }
+    void openCommand(CommandSender sender) {
+        if (sender instanceof Player p && p.hasPermission("vystormquests.play")) open(p,null);
+        else lang.send(sender,"denied");
     }
 }

@@ -91,3 +91,15 @@ rankings: "Quest-Rangliste"
 rankings-desc: "Erledigte Quests als Rangliste für Vystorm Boards und Platzhalter anbieten."
 ranking-completed: "Erledigte Quests"
 ranking-completed-desc: "Quests, die ein Spieler erledigt hat"
+commands:
+  quests:
+    description: "Questbuch öffnen oder Quest-Status anzeigen"
+    sub:
+      open:
+        description: "Dein Questbuch öffnen"
+      status:
+        description: "Anzahl der registrierten Quests anzeigen"
+      reload:
+        description: "config.yml und die Quest-Dateien neu laden"
+      admin:
+        description: "Quest-Einstellungen öffnen"

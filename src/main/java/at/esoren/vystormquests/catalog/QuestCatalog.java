@@ -42,7 +42,21 @@ public final class QuestCatalog {
         if (row.contains(key) && !row.isInt(key) && !row.isLong(key))
             throw new IllegalArgumentException(row.getCurrentPath()+"."+key+" must be an integer");
     }
-    private static Quest.Stage stage(String id,ConfigurationSection row,String following) {
+    /**
+     * The from/until window of a stage. A time that cannot be read skips the whole window (the stage is open all day)
+     * with a warning naming the bad value, instead of rejecting the quest.
+     */
+    private static LocalTime[] window(ConfigurationSection c,Consumer<String> warnings) {
+        try {
+            return new LocalTime[] {c.contains("from") ? LocalTime.parse(c.getString("from","").trim()) : null,
+                    c.contains("until") ? LocalTime.parse(c.getString("until","").trim()) : null};
+        } catch (java.time.DateTimeException bad) {
+            warnings.accept(c.getCurrentPath()+" — from '"+c.getString("from","")+"' / until '"+c.getString("until","")
+                    +"' is not a time of day as HH:MM; this time window is ignored");
+            return new LocalTime[2];
+        }
+    }
+    private static Quest.Stage stage(String id,ConfigurationSection row,String following,Consumer<String> warnings) {
         integer(row,"seconds");
         if (row.contains("choices") && (!(row.get("choices") instanceof List<?> list) || list.isEmpty() || !list.stream().allMatch(String.class::isInstance)))
             throw new IllegalArgumentException("Expected a list of stage IDs at "+row.getCurrentPath()+".choices");
@@ -56,9 +70,8 @@ public final class QuestCatalog {
         if (row.contains("conditions")) {
             var c = section(row,"conditions");
             integer(c,"level");
-            conditions = new Quest.Conditions(c.getString("permission",""),c.getInt("level"),
-                    c.contains("from") ? LocalTime.parse(c.getString("from")) : null,
-                    c.contains("until") ? LocalTime.parse(c.getString("until")) : null,
+            var window = window(c,warnings);
+            conditions = new Quest.Conditions(c.getString("permission",""),c.getInt("level"),window[0],window[1],
                     c.getString("region",""),qualified(c.getString("previous-quest","")));
         }
         var outcomes = new LinkedHashMap<Integer,String>();
@@ -77,7 +90,7 @@ public final class QuestCatalog {
                 steps,required,conditions,row.getLong("seconds"),reset,
                 row.getString("next",choices.isEmpty() ? following : ""),choices,outcomes,reward(row));
     }
-    private static Quest parse(String id,ConfigurationSection row) {
+    private static Quest parse(String id,ConfigurationSection row,Consumer<String> warnings) {
         String title = row.getString("title","");
         Quest.Kind kind = Quest.Kind.valueOf(row.getString("kind","once").toUpperCase(Locale.ROOT));
         String pre = qualified(row.getString("prerequisite",""));
@@ -89,7 +102,7 @@ public final class QuestCatalog {
             var root = section(row,"stages");
             var ids = List.copyOf(root.getKeys(false));
             for (int i = 0; i < ids.size(); i++)
-                stages.add(stage(ids.get(i),section(root,ids.get(i)),i+1 < ids.size() ? ids.get(i+1) : ""));
+                stages.add(stage(ids.get(i),section(root,ids.get(i)),i+1 < ids.size() ? ids.get(i+1) : "",warnings));
         } else {
             var flat = new Quest("quests:"+id,title,objectives(row),kind,pre,cooldown,reward(row));
             stages.addAll(flat.stages());
@@ -97,14 +110,14 @@ public final class QuestCatalog {
         if (stages.isEmpty()) throw new IllegalArgumentException("Empty stage graph");
         return new Quest("quests:"+id,title,stages.getFirst().objectives(),kind,pre,cooldown,reward(row),version,stages);
     }
-    private static void add(Map<String,Quest> all,String id,ConfigurationSection row) {
-        var quest = parse(id,row);
+    private static void add(Map<String,Quest> all,String id,ConfigurationSection row,Consumer<String> warnings) {
+        var quest = parse(id,row,warnings);
         if (all.putIfAbsent(quest.id(),quest) != null) throw new IllegalArgumentException("Duplicate "+quest.id());
     }
     private static void rows(ConfigurationSection yaml,Map<String,Quest> all,Consumer<String> errors) {
         var root = section(yaml,"quests");
         for (String id : root.getKeys(false)) {
-            try { add(all,id,section(root,id)); }
+            try { add(all,id,section(root,id),warning -> errors.accept(id+" — "+warning)); }
             catch (RuntimeException failure) { errors.accept(id+" — "+failure.getMessage()); }
         }
     }
@@ -176,7 +189,7 @@ public final class QuestCatalog {
             for (var path : paths.filter(p -> p.toString().endsWith(".yml")).sorted().toList()) {
                 var yaml = new YamlConfiguration();
                 String file = path.getFileName().toString();
-                try { yaml.load(path.toFile()); add(all,file.substring(0,file.length()-4),yaml); }
+                try { yaml.load(path.toFile()); add(all,file.substring(0,file.length()-4),yaml,warning -> errors.accept(file+" — "+warning)); }
                 catch (Exception failure) { errors.accept(file+" — "+failure.getMessage()); }
             }
         }
