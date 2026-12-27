@@ -1,3 +1,9 @@
+## 0.6.0 - 2026-12-27
+
+- New languages: Dutch, Polish, Indonesian, Japanese, Korean, Turkish, Vietnamese and Greek. All texts are translated, 16 languages in total. Players get the language of their Minecraft client automatically or pick one with `/language`. Vystorm Core 0.92.0 has the same languages for its own menus and the language selection.
+- Deliveries can be turned in from the quest journal while the server has no quest board.
+- Permissions for playing and for admins have descriptions.
+
 ## 0.5.1 - 2026-12-26
 
 - A wrong `time-zone` or `reset-time` in config.yml no longer stops the plugin from starting. It falls back to UTC or 04:00 and writes a warning with the wrong value to the console.

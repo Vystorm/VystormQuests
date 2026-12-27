@@ -7,8 +7,10 @@ depend: [vystorm_core]
 description: Player quest journals, rotating contracts and village boards.
 permissions:
   vystormquests.play:
+    description: Open the quest journal (/quests), take quests from boards and hand in work
     default: true
   vystormquests.admin:
+    description: /quests reload and admin, set up quest boards with [quests] signs and edit the quest settings
     default: op
     children:
       vystorm_core.config.vystormquests: true

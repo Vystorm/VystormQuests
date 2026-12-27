@@ -2,6 +2,7 @@ package at.esoren.vystormquests;
 
 import at.esoren.vystormquests.journal.Journal;
 import at.esoren.vystormquests.journal.QuestDock;
+import at.esoren.vystormquests.journal.QuestBoards;
 import at.esoren.vystormquests.catalog.QuestCatalog;
 import at.esoren.vystormquests.work.WorkQuests;
 import at.esoren.vystormquests.ranking.CompletedQuests;
@@ -55,6 +56,11 @@ public final class QuestsRuntime {
     private WorkQuests work;
     private final CompletedQuests completed = new CompletedQuests();
     private java.nio.file.Path completedFile;
+    /** Known quest boards; none at all lets the journal hand in deliveries (a fresh server has no board). */
+    private final QuestBoards boards = new QuestBoards();
+    private java.nio.file.Path boardsFile;
+    /** Chunks are searched for older boards only while none is known; off on servers without Paper's chunk filter. */
+    private volatile boolean boardSearch = true;
     /** Work quests of the catalog that have a place right now; a change registers the catalog again. */
     private volatile Set<String> workable = Set.of();   // Folia: read on player threads
     private volatile List<Quest> workCatalog = List.of();
@@ -74,6 +80,8 @@ public final class QuestsRuntime {
         catch (LinkageError older) { work = null; }
         completedFile = host.getDataFolder().toPath().resolve("completed.yml");
         completed.load(completedFile,message -> host.getLogger().severe(message));
+        boardsFile = host.getDataFolder().toPath().resolve("boards.yml");
+        boards.load(boardsFile,message -> host.getLogger().severe(message));
         lang = core.lang().register(host);
         reloadCatalog();
         core.command().register(host,lang,commandSpec(this));
@@ -101,8 +109,13 @@ public final class QuestsRuntime {
             if (!marked && !isBoard(block.getLocation())) return;
             tasks.regionLater(block.getLocation(), 1, () -> {
                 if (!(block.getState() instanceof Sign sign)) return;
-                if (marked && "[quests]".equalsIgnoreCase(sign.getLine(0))) sign.getPersistentDataContainer().set(boardKey,PersistentDataType.BYTE,(byte)1);
-                else sign.getPersistentDataContainer().remove(boardKey);
+                if (marked && "[quests]".equalsIgnoreCase(sign.getLine(0))) {
+                    sign.getPersistentDataContainer().set(boardKey,PersistentDataType.BYTE,(byte)1);
+                    boards.add(block.getLocation());
+                } else {
+                    sign.getPersistentDataContainer().remove(boardKey);
+                    boards.remove(block.getLocation());
+                }
                 sign.update();
             });
         });
@@ -110,8 +123,16 @@ public final class QuestsRuntime {
             if (!enabled || e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || e.getClickedBlock() == null ||
                     !e.getPlayer().hasPermission("vystormquests.play") || !isBoard(e.getClickedBlock().getLocation())) return;
             e.setCancelled(true);
+            boards.add(e.getClickedBlock().getLocation());   // boards made before boards.yml existed
             open(e.getPlayer(),e.getClickedBlock().getLocation());
         });
+        stages.handle(host,BlockBreakEvent.class,OBSERVE,e -> {
+            var location = e.getBlock().getLocation();
+            if (signs.test(e.getBlock().getType()) && isBoard(location)) boards.remove(location);
+        });
+        stages.handle(host,org.bukkit.event.world.ChunkLoadEvent.class,OBSERVE,e -> findBoards(e.getChunk()));
+        if (!Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded())
+            tasks.later(1,() -> { for (World world : Bukkit.getWorlds()) for (Chunk chunk : world.getLoadedChunks()) findBoards(chunk); });
         if (work != null) {
             stages.handle(host,PlayerInteractEvent.class,ACT,e -> {
                 if (workable.isEmpty() || e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || e.getClickedBlock() == null ||
@@ -183,6 +204,16 @@ public final class QuestsRuntime {
         return signs.test(block.getType()) && block.getState() instanceof Sign sign &&
                 sign.getPersistentDataContainer().has(boardKey,PersistentDataType.BYTE);
     }
+    /** No quest board on this server: deliveries can be handed in from the journal. */
+    public boolean boardless() { return boards.none(); }
+    /** While no board is known, a loading chunk is searched for marked signs (boards from before boards.yml). */
+    private void findBoards(Chunk chunk) {
+        if (!boardSearch || !boards.none()) return;
+        try {
+            for (var state : chunk.getTileEntities(block -> signs.test(block.getType()),false))
+                if (state instanceof Sign sign && sign.getPersistentDataContainer().has(boardKey,PersistentDataType.BYTE)) boards.add(state.getLocation());
+        } catch (LinkageError notPaper) { boardSearch = false; }
+    }
     public void refresh(Player p) { core.gui().hub().refresh(p,tab); refreshDock(p); }
     void refreshDock(Player p) { if (dock != null) dock.update(p); }
     /** Quests for the dock tile (tracked first); only called when the dock exists. */
@@ -194,10 +225,13 @@ public final class QuestsRuntime {
         core.gui().hub().open(p,tab);
     }
     private void saveCompleted() {
-        byte[] content = completed.changed();
+        save(completedFile,completed.changed());
+        save(boardsFile,boards.changed());
+    }
+    private void save(java.nio.file.Path file,byte[] content) {
         if (content == null) return;
-        try { core.data().files().write(completedFile,content); }
-        catch (java.io.IOException failure) { host.getLogger().log(java.util.logging.Level.SEVERE,"Could not save completed.yml",failure); }
+        try { core.data().files().write(file,content); }
+        catch (java.io.IOException failure) { host.getLogger().log(java.util.logging.Level.SEVERE,"Could not save "+file.getFileName(),failure); }
     }
     private void registerRankings(boolean on) {
         try {

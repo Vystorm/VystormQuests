@@ -4,13 +4,15 @@ Give players village contracts, rotating work and multi-step quest lines. The jo
 
 ## Installation
 
-Install **Vystorm Core 0.88.0 or newer** and **VystormQuests 0.3.0** in the server’s plugins directory and restart. The compatibility target is Paper 1.20.6 through 26.x, with the shared Bukkit API used for sign interactions. Use the Java version required by your server. Vault and an economy provider are optional for money rewards.
+Install **Vystorm Core 0.88.0 or newer** and **VystormQuests** in the server’s plugins directory and restart. The compatibility target is Paper 1.20.6 through 26.x, with the shared Bukkit API used for sign interactions. Use the Java version required by your server. Vault and an economy provider are optional for money rewards.
 
 ## Playing
 
 Open **Quest journal** in the Core hub or run `/quests`. Select a quest to see its objectives and accept it. The journal tracks your first accepted quest automatically. You can switch tracking to another quest, stop tracking, or abandon an active quest after confirming. Completing all objectives awards the configured reward. The nine starter contracts include village deliveries, reopening a workshop, daily fishing and farming, and a weekly patrol.
 
 An administrator can create a **quest board** by writing `[quests]` on the first line of the front of a sign. Right-click the sign, select an accepted collection or delivery quest, then choose **Turn in** beside the objective. Partial deliveries count. Each delivery uses only the required number of matching items from the player’s storage slots. Material-based deliveries also accept named or enchanted items of that material.
+
+While the server has no quest board at all, **Turn in** appears in the journal itself, so the starter delivery never gets stuck on a fresh server. As soon as one board exists, deliveries are handed in at a board again. Known boards are listed in `plugins/VystormQuests/boards.yml`; boards made with older versions are added when their chunk loads or a player right-clicks them.
 
 ## Rotations and progress
 

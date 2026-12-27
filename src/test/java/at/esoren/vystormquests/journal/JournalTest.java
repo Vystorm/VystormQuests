@@ -52,6 +52,43 @@ class JournalTest {
         turnIn.getValue().run();
         verify(manager).turnIn(player,quest.id(),0);
     }
+    @Test void withoutAnyBoardOnTheServerTheJournalHandsInDeliveries() {
+        var plugin = mock(QuestsRuntime.class);
+        plugin.core = mock(API.class);
+        plugin.lang = mock(Lang.class);
+        var manager = mock(QuestInterface.class);
+        when(plugin.core.quests()).thenReturn(manager);
+        when(manager.rules()).thenReturn(QuestRules.DEFAULT);
+        var quest = new Quest("test:wheat","Wheat",List.of(new Quest.Objective("deliver","WHEAT",3)),Quest.Kind.ONCE,"",0,Quest.Reward.EMPTY);
+        when(manager.definitions()).thenReturn(List.of(quest));
+        var player = mock(Player.class);
+        UUID id = UUID.randomUUID();
+        when(player.getUniqueId()).thenReturn(id);
+        when(manager.state(id,quest.id())).thenReturn(new QuestState(QuestState.Status.ACCEPTED,List.of(0),0));
+        when(manager.tracked(id)).thenReturn(quest.id());
+        var canvas = mock(HubCanvas.class);
+        when(canvas.width()).thenReturn(7);
+        when(canvas.height()).thenReturn(5);
+        var journal = new Journal(plugin);
+        journal.begin(player,null);
+        journal.render(canvas,player);
+        var select = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        verify(canvas).button(eq(0),eq(0),any(),select.capture());
+        select.getValue().run();
+        when(plugin.boardless()).thenReturn(false);
+        journal.render(canvas,player);
+        verify(canvas,never()).button(eq(4),eq(1),nullable(Component.class),any());
+        when(plugin.boardless()).thenReturn(true);
+        journal.render(canvas,player);
+        var turnIn = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        verify(canvas).button(eq(4),eq(1),nullable(Component.class),turnIn.capture());
+        when(plugin.boardless()).thenReturn(false);
+        turnIn.getValue().run();
+        verify(manager,never()).turnIn(any(),anyString(),anyInt());
+        when(plugin.boardless()).thenReturn(true);
+        turnIn.getValue().run();
+        verify(manager).turnIn(player,quest.id(),0);
+    }
     @Test void listRowShowsKindAndStatusInOneCell() {
         var plugin = mock(QuestsRuntime.class);
         plugin.core = mock(API.class);

@@ -8,7 +8,15 @@
     "it": "Scegli se Vystorm Quests offre missioni su questo server. Il diario resta comunque disponibile.",
     "pt_br": "Escolha se o Vystorm Quests oferece missões neste servidor. O diário continua disponível de qualquer forma.",
     "ru": "Выберите, предлагает ли Vystorm Quests задания на этом сервере. Журнал доступен в любом случае.",
-    "zh_cn": "选择 Vystorm Quests 是否在本服务器提供任务。任务日志始终可用。"
+    "zh_cn": "选择 Vystorm Quests 是否在本服务器提供任务。任务日志始终可用。",
+    "nl": "Kies of Vystorm Quests op deze server quests aanbiedt. Het dagboek blijft in beide gevallen beschikbaar.",
+    "pl": "Wybierz, czy Vystorm Quests oferuje zadania na tym serwerze. Dziennik pozostaje dostępny w obu przypadkach.",
+    "id": "Pilih apakah Vystorm Quests menawarkan misi di server ini. Jurnal tetap tersedia dalam kedua kasus.",
+    "ja": "このサーバーでVystorm Questsがクエストを提示するか選びます。日誌はどちらでも使えます。",
+    "ko": "이 서버에서 Vystorm Quests가 퀘스트를 제공할지 고릅니다. 일지는 어느 쪽이든 쓸 수 있습니다.",
+    "tr": "Vystorm Quests'in bu sunucuda görev sunup sunmayacağını seç. Günlük her iki durumda da kullanılabilir kalır.",
+    "vi": "Chọn xem Vystorm Quests có đưa ra nhiệm vụ trên máy chủ này không. Nhật ký vẫn dùng được trong cả hai trường hợp.",
+    "el": "Διάλεξε αν το Vystorm Quests προσφέρει αποστολές σε αυτόν τον διακομιστή. Το ημερολόγιο μένει διαθέσιμο και στις δύο περιπτώσεις."
   },
   "gameplay": {
     "groups": [
@@ -22,7 +30,15 @@
           "it": "Missioni e contratti",
           "pt_br": "Missões e contratos",
           "ru": "Задания и контракты",
-          "zh_cn": "任务与委托"
+          "zh_cn": "任务与委托",
+          "nl": "Quests en contracten",
+          "pl": "Zadania i kontrakty",
+          "id": "Misi dan kontrak",
+          "ja": "クエストと契約",
+          "ko": "퀘스트와 계약",
+          "tr": "Görevler ve sözleşmeler",
+          "vi": "Nhiệm vụ và hợp đồng",
+          "el": "Αποστολές και συμβόλαια"
         },
         "description": {
           "en": "Players accept quests in their journal and at village boards ([quests] signs): rotating daily and weekly contracts, quest chains and deliveries that pay rewards. Off: no quest is offered and boards stay plain signs.",
@@ -32,7 +48,15 @@
           "it": "I giocatori accettano missioni nel diario e alle bacheche dei villaggi (cartelli [quests]): contratti giornalieri e settimanali a rotazione, catene di missioni e consegne con ricompense. Disattivo: nessuna missione viene offerta e le bacheche restano cartelli normali.",
           "pt_br": "Os jogadores aceitam missões no diário e nos quadros de vila (placas [quests]): contratos diários e semanais rotativos, cadeias de missões e entregas com recompensas. Desligado: nenhuma missão é oferecida e os quadros ficam placas comuns.",
           "ru": "Игроки берут задания в журнале и на деревенских досках (таблички [quests]): сменяемые ежедневные и еженедельные контракты, цепочки заданий и доставки с наградами. Выкл.: задания не предлагаются, доски остаются обычными табличками.",
-          "zh_cn": "玩家可在任务日志和村庄告示板（[quests] 告示牌）接取任务：轮换的每日与每周委托、任务链以及有奖励的送货任务。关闭时不提供任何任务，告示板保持为普通告示牌。"
+          "zh_cn": "玩家可在任务日志和村庄告示板（[quests] 告示牌）接取任务：轮换的每日与每周委托、任务链以及有奖励的送货任务。关闭时不提供任何任务，告示板保持为普通告示牌。",
+          "nl": "Spelers accepteren quests in hun dagboek en op dorpsborden ([quests]-bordjes): wisselende dagelijkse en wekelijkse contracten, questketens en leveringen die beloningen uitbetalen. Uit: er worden geen quests aangeboden en borden blijven gewone bordjes.",
+          "pl": "Gracze przyjmują zadania w dzienniku i na tablicach wiosek (tabliczki [quests]): rotujące codzienne i tygodniowe kontrakty, łańcuchy zadań i dostawy, za które wypłacane są nagrody. Wył.: żadne zadania nie są oferowane, a tablice zostają zwykłymi tabliczkami.",
+          "id": "Pemain menerima misi di jurnal dan di papan desa (papan [quests]): kontrak harian dan mingguan yang bergilir, rantai misi, dan pengiriman yang membayar hadiah. Mati: tidak ada misi yang ditawarkan dan papan tetap menjadi papan biasa.",
+          "ja": "プレイヤーは日誌と村の掲示板([quests]看板)でクエストを受けます。入れ替わるデイリー・ウィークリー契約、クエストの連なり、報酬の出る納品があります。オフ: クエストは提示されず、掲示板は普通の看板のままです。",
+          "ko": "플레이어는 일지와 마을 게시판([quests] 표지판)에서 퀘스트를 수락합니다. 순환하는 일일·주간 계약, 퀘스트 연쇄, 보상을 주는 납품이 있습니다. 꺼짐: 퀘스트가 제공되지 않고 게시판은 일반 표지판이 됩니다.",
+          "tr": "Oyuncular görevleri günlüklerinde ve köy panolarında ([quests] tabelaları) kabul eder: dönüşümlü günlük ve haftalık sözleşmeler, görev zincirleri ve ödül veren teslimatlar. Kapalı: hiçbir görev sunulmaz ve panolar düz tabela kalır.",
+          "vi": "Người chơi nhận nhiệm vụ trong nhật ký và ở bảng làng (biển [quests]): hợp đồng ngày và tuần luân phiên, chuỗi nhiệm vụ và các lần giao hàng có thưởng. Tắt: không có nhiệm vụ nào được đưa ra và bảng chỉ là biển thường.",
+          "el": "Οι παίκτες δέχονται αποστολές στο ημερολόγιό τους και στους πίνακες των χωριών (πινακίδες [quests]): εναλλασσόμενα ημερήσια και εβδομαδιαία συμβόλαια, αλυσίδες αποστολών και παραδόσεις που πληρώνουν ανταμοιβές. Ανενεργό: δεν προσφέρεται καμία αποστολή και οι πίνακες μένουν απλές πινακίδες."
         },
         "recommended": true,
         "switches": ["quests.enabled"]

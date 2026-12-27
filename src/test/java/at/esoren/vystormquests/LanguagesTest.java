@@ -26,7 +26,7 @@ class LanguagesTest {
     @Test void allLocalesCoverStarterTitlesAndPreserveFormatArguments() throws Exception {
         var en = load("/lang/en.yml");
         for (var quest : QuestCatalog.read(load("/quests.yml"))) assertTrue(en.isString(quest.title().substring(1)));
-        for (String code : List.of("de","fr","es","it","pt_br","ru","zh_cn")) {
+        for (String code : List.of("de","fr","es","it","pt_br","ru","zh_cn","nl","pl","id","ja","ko","tr","vi","el")) {
             var lang = load("/lang/" + code + ".yml");
             assertEquals(en.getKeys(true),lang.getKeys(true),code);
             for (String key : en.getKeys(true)) {
@@ -39,7 +39,7 @@ class LanguagesTest {
     }
     /** Hub tab caption and the journal's kind words must fit their screen cells (tab was cut to "Quest jo…"). */
     @Test void tabCaptionAndKindWordsStayShort() throws Exception {
-        for (String code : List.of("en","de","fr","es","it","pt_br","ru","zh_cn")) {
+        for (String code : List.of("en","de","fr","es","it","pt_br","ru","zh_cn","nl","pl","id","ja","ko","tr","vi","el")) {
             var lang = load("/lang/" + code + ".yml");
             assertTrue(lang.getString("journal").codePointCount(0,lang.getString("journal").length()) <= 9,code + "/journal");
             for (String key : List.of("once","repeatable","daily","weekly")) {

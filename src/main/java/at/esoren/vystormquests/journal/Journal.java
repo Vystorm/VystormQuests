@@ -35,6 +35,8 @@ public final class Journal {
         return view.board != null && view.board.getWorld() == p.getWorld()
                 && view.board.distanceSquared(p.getLocation()) <= 36 && plugin.isBoard(view.board);
     }
+    /** At the board the journal was opened from, or anywhere while the server has no board at all. */
+    private boolean canHandIn(Player p, View view) { return plugin.boardless() || atBoard(p,view); }
     public void render(HubCanvas c, Player p) {
         View view = views.computeIfAbsent(p.getUniqueId(),id -> new View());
         var quests = plugin.core.quests();
@@ -105,11 +107,11 @@ public final class Journal {
             }
             var objective = objectives.get(i);
             c.label(0,i-start+1,Component.text(progress(p,objective,state.progress().get(i))));
-            if (state.status() == ACCEPTED && Set.of("deliver","collect").contains(objective.type()) && atBoard(p,view)) {
+            if (state.status() == ACCEPTED && Set.of("deliver","collect").contains(objective.type()) && canHandIn(p,view)) {
                 final int index = i;
                 button(c,4,i-start+1,label(p,"turn-in"),p,() -> {
                     var current = quests.state(p.getUniqueId(),q.id());
-                    if (atBoard(p,view) && current.version() == state.version() && current.stageId().equals(state.stageId()))
+                    if (canHandIn(p,view) && current.version() == state.version() && current.stageId().equals(state.stageId()))
                         quests.turnIn(p,q.id(),index);
                 });
             }
